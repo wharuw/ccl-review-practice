@@ -424,6 +424,13 @@ metrics.test=[
  {name:'과업 달성',points:20,default_target:100,unit:'%',mode:'task',description:'담당과업의 중요도와 달성도로 자동 계산합니다.'}
 ];
 const jobs={test:'시험업무',issuer:'성적서 발급',customer_support:'고객지원',administration:'관리',sales:'영업'};
+const exampleReviewerComments = {
+  "test": "익숙한 시험은 맡겨두면 끝까지 안정적으로 처리합니다. 다만 처음 접하는 유형에서는 판단을 내리기까지 시간이 조금 걸리는 편입니다.",
+  "issuer": "바쁠 때도 확인해야 할 부분을 놓치지 않아 결과물을 믿고 맡길 수 있습니다. 여러 건이 한꺼번에 들어오면 어떤 건부터 처리할지 정하는 데 시간이 걸릴 때가 있습니다.",
+  "customer_support": "고객이 원하는 바를 잘 짚고, 다른 부서에 전달할 때도 필요한 내용을 이해하기 쉽게 정리합니다. 여러 부서의 의견이 엇갈리는 상황에서는 결론을 내기까지 시간이 걸리는 편입니다.",
+  "administration": "정해진 일정과 기준에 맞춰 일을 처리하고, 다른 사람이 지나치기 쉬운 부분도 꼼꼼히 챙깁니다. 다만 익숙한 업무 방식에서 불편한 점이 있어도 먼저 바꿔보는 경우는 많지 않았습니다.",
+  "sales": "기존 거래처와 꾸준히 연락하고 신뢰를 쌓는 데 강점이 있습니다. 새 거래처와도 첫 접점은 잘 만들지만, 그 관계를 견적이나 수주까지 이어가는 힘은 다소 아쉬웠습니다."
+};
 const exampleNarratives={
  staff:['시험절차 매뉴얼 작성','시험절차 매뉴얼 작성율 40% 목표\n* 작성율(%) : 작성완료 매뉴얼 수 / 담당 매뉴얼 수 x 100\n* 본인 달성도(%) : 작성율(%) x 10 / 4 (달성도 100% 이상은 모두 100%)','시험절차 매뉴얼 문서 (CCL-SOP-A01~CCL-SOP-A03) 및 작성현황 확인 (작성완료 매뉴얼 수: 3개, 담당 매뉴얼 수: 10개)','시험절차 매뉴얼을 작성하고 시험 기록과 장비 점검을 관리했습니다. 다음에는 담당 매뉴얼의 작성률을 높이겠습니다.'],
  lead:['팀 시험일정과 업무 배분 관리','주간 업무량을 확인해 담당자를 배정하고 지연 건을 조정한다.','매주 팀원별 업무량을 확인하고 시험 일정 변경 시 담당자와 우선순위를 조정했습니다.','팀의 업무량을 주기적으로 확인하고 일정을 조정했습니다. 다음에는 인수인계 기준을 더 명확히 하겠습니다.'],
@@ -489,7 +496,7 @@ function fresh(sample=true){
  });
  competencies().forEach((_,i)=>{set('s'+i,filled?(i%3===0?9:8):'');set('r'+i,sample?(i%2?8:9):'')});
  set('note',filled?comment:'');
- set('comment',sample?'기한을 준수했고 업무 기록도 충실합니다. 다음 평가기간에는 개선 사례를 팀에 공유해 주세요.':'');
+ set('comment', sample ? exampleReviewerComments[job] : '');
  const tasks=job==='test'?(filled?3:1):0;
  for(let i=0;i<tasks;i++)tasksForRole[i].forEach((v,j)=>set('k'+i+'_'+j,filled?v:''));
  return {values,red,tasks,status:'writing',sample};
