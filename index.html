@@ -424,6 +424,16 @@ metrics.test=[
  {name:'과업 달성',points:20,default_target:100,unit:'%',mode:'task',description:'담당과업의 중요도와 달성도로 자동 계산합니다.'}
 ];
 const jobs={test:'시험업무',issuer:'성적서 발급',customer_support:'고객지원',administration:'관리',sales:'영업'};
+const exampleSelfComments = {
+  "staff": "맡은 시험을 안정적으로 처리했고, 혼자 판단할 수 있는 업무 범위도 넓어졌습니다. 익숙하지 않은 시험에서는 판단에 시간이 걸려, 다음에는 관련 기준과 사례를 더 익히겠습니다.",
+  "lead": "팀 업무가 몰릴 때 우선순위를 조정하고 구성원이 맡은 일을 마칠 수 있도록 지원했습니다. 일정이 바뀔 때 업무가 특정 인원에게 몰리는 경우가 있어, 다음에는 업무 배분과 대체 담당을 미리 점검하겠습니다.",
+  "director": "센터의 주요 업무가 차질 없이 진행되도록 진행 상황을 살피고 부서 간 이견을 조정했습니다. 다음에는 문제가 생기기 전에 파악할 수 있도록 운영 점검 방식을 보완하겠습니다.",
+  "issuer": "발급 업무가 몰릴 때도 필요한 확인을 빠뜨리지 않고 처리했습니다. 여러 건이 동시에 들어오면 우선순위를 정하는 데 시간이 걸려, 다음에는 긴급 건과 확인이 필요한 건을 구분하는 기준을 정리하겠습니다.",
+  "customer_support": "고객 요청을 파악하고 관계 부서에 필요한 내용을 전달하는 데 강점이 있었습니다. 여러 부서의 의견을 조율할 때 시간이 걸린 만큼, 다음에는 확인이 필요한 사항과 담당자를 초기에 정리하겠습니다.",
+  "administration": "정해진 일정에 맞춰 관리 업무를 처리하고 자료와 증빙을 꼼꼼히 확인했습니다. 반복 업무의 방식을 개선하는 데는 소극적이어서, 다음에는 자주 생기는 오류부터 줄이겠습니다.",
+  "sales": "기존 거래처와 꾸준히 연락하며 관계를 유지했습니다. 새 거래처와의 상담을 실제 수주로 이어가는 데는 아쉬움이 있어, 다음에는 견적 이후의 후속 연락과 보류 사유를 더 체계적으로 관리하겠습니다.",
+  "support_director": "센터 업무의 우선순위를 조정하고 부서 간 협업이 필요한 일을 지원했습니다. 다음에는 반복되는 업무 지연의 원인을 살펴 센터 전체의 처리 흐름을 개선하겠습니다."
+};
 const exampleReviewerComments = {
   "test": "익숙한 시험은 맡겨두면 끝까지 안정적으로 처리합니다. 다만 처음 접하는 유형에서는 판단을 내리기까지 시간이 조금 걸리는 편입니다.",
   "issuer": "바쁠 때도 확인해야 할 부분을 놓치지 않아 결과물을 믿고 맡길 수 있습니다. 여러 건이 한꺼번에 들어오면 어떤 건부터 처리할지 정하는 데 시간이 걸릴 때가 있습니다.",
@@ -486,7 +496,7 @@ function fresh(sample=true){
  const lead=role===1&&!review;
  const tasksForRole=taskExamples(lead);
  const textKey=job==='test'?(lead?'lead':'staff'):job;
- const comment=job==='issuer'?'성적서 2,500건을 최초 발급했습니다. 기재 오류로 정정한 성적서는 2건으로 오류율은 0.08%였습니다. 총 처리기간은 15,000일로 건당 평균 6일입니다. 발급 전 기재사항 확인표를 개선하겠습니다.':exampleNarratives[textKey][3];
+ const comment=exampleSelfComments[job==='issuer'?'issuer':textKey];
  const actuals=job==='issuer'?[2500,.08,6]:specs().map(m=>exampleValues(m,textKey)[1]);
  const values={},red={};
  function set(k,v,example=true){values[k]=String(v);red[k]=example&&(sample||review&&k!=='comment'&&!k.startsWith('r'))}
@@ -504,7 +514,7 @@ function fresh(sample=true){
 function choose(){
  if(!records.has(key())){
   let saved;
-  try{saved=JSON.parse(sessionStorage.getItem('cclPractice2026v4:'+key()))}catch{}
+  try{saved=JSON.parse(sessionStorage.getItem('cclPractice2026v5:'+key()))}catch{}
   records.set(key(),saved||fresh());
  }
  record=records.get(key());
@@ -724,7 +734,7 @@ document.addEventListener('click',e=>{
   modal(m.name,'<p>'+formula+'\n'+lines.map((line,n)=>'SABCD'[n]+'　'+line+' · '+points(m,n)+'점').join('\n')+'</p>',null,null,'grade');return;
  }
  if(['sample','blank','reset'].includes(a)){
-  const replace=()=>{try{sessionStorage.removeItem('cclPractice2026v4:'+key())}catch{}records.set(key(),fresh(a!=='blank'));render()};
+  const replace=()=>{try{sessionStorage.removeItem('cclPractice2026v5:'+key())}catch{}records.set(key(),fresh(a!=='blank'));render()};
   if(record.changed||record.status!=='writing')modal('작성 내용 바꾸기','<p>이 양식에서 연습한 내용을 지우고 '+(a==='blank'?'빈 입력란으로':'작성 예시로')+' 돌아갑니다.</p>','계속',replace);
   else replace();return;
  }
@@ -740,7 +750,7 @@ document.addEventListener('click',e=>{
    record.tasks--;record.changed=true;render(false);
   });return;
  }
- if(a==='save'){try{sessionStorage.setItem('cclPractice2026v4:'+key(),JSON.stringify(record))}catch{}$('#saved').textContent='임시저장 완료 · 이 탭을 열어 둔 동안만 유지됩니다.';return}
+ if(a==='save'){try{sessionStorage.setItem('cclPractice2026v5:'+key(),JSON.stringify(record))}catch{}$('#saved').textContent='임시저장 완료 · 이 탭을 열어 둔 동안만 유지됩니다.';return}
  if(a==='submit'&&validate()){
   modal(review?'평가 제출':'자기평가 제출','<p>제출 후에는 수정이 제한됩니다. 체험용 평가서를 제출할까요?</p>','제출',()=>{record.status=review?'reviewed':'submitted';render()});return;
  }
