@@ -27,6 +27,8 @@ input.example,textarea.example,select.example,select.example:disabled{color:#bd2
 .schedule-rail li::before{content:"";position:absolute;left:-26px;top:18px;width:10px;height:10px;border-radius:50%;background:#2854aa}
 .schedule-rail b{color:#203d73}
 @media(max-width:520px){.schedule-rail li{grid-template-columns:minmax(92px,39%) 1fr;gap:16px}}
+dialog.grade button[data-action="close"]{color:#203750;background:#fff;border-color:#fff}
+dialog.grade button[data-action="close"]:hover{background:#eaf1ff;border-color:#eaf1ff}
 </style></head><body>
 <header><div><button class="brand" data-page="home">CCL <span>인사평가 이용안내</span></button><nav aria-label="안내 메뉴"></nav></div></header>
 <main id="main"></main><footer>CCL 인사평가 체험용 사이트 입니다.</footer>
@@ -402,7 +404,7 @@ const metrics={
    "points": 25.0,
    "mode": "value_down",
    "unit": "일",
-   "description": "시험 결과와 필수 서류가 갖춰진 시점부터 최초 발급까지의 평균 근무일입니다. 추가 자료나 타 부서 확인을 기다린 기간은 기록이 있는 경우 제외합니다. 최초 발급이 0건이면 별도 검토합니다.",
+   "description": "시험 결과와 필수 서류가 갖춰진 시점부터 최초 발급까지의 평균 소요일입니다. 추가 자료나 타 부서 확인을 기다린 기간은 기록이 있는 경우 제외합니다. 최초 발급이 0건이면 별도 검토합니다.",
    "limits": [
     6.0,
     7.0,
@@ -418,7 +420,7 @@ const metrics={
 metrics.test=[
  {name:'팀 매출',points:20,default_target:300000000,unit:'원',mode:'up',description:'평가기간 중 팀 매출액을 원 단위로 입력합니다.'},
  {name:'개인 시험 수행',points:30,default_target:100,unit:'건',mode:'up',description:'본인이 수행한 시험 건수를 입력합니다.'},
- {name:'평균 처리기간(근무일 기준)',points:30,default_target:40,unit:'일',mode:'down',description:'시험당 평균 처리일수입니다. 예시 처리기한은 40일입니다.'},
+ {name:'평균 처리기간',points:30,default_target:40,unit:'일',mode:'down',description:'시험당 평균 처리일수입니다.'},
  {name:'과업 달성',points:20,default_target:100,unit:'%',mode:'task',description:'담당과업의 중요도와 달성도로 자동 계산합니다.'}
 ];
 const jobs={test:'시험업무',issuer:'성적서 발급',customer_support:'고객지원',administration:'관리',sales:'영업'};
@@ -477,7 +479,7 @@ function fresh(sample=true){
  const lead=role===1&&!review;
  const tasksForRole=taskExamples(lead);
  const textKey=job==='test'?(lead?'lead':'staff'):job;
- const comment=job==='issuer'?'성적서 2,500건을 최초 발급했습니다. 기재 오류로 정정한 성적서는 2건으로 오류율은 0.08%였습니다. 총 처리기간은 15,000근무일로 건당 평균 6일입니다. 발급 전 기재사항 확인표를 개선하겠습니다.':exampleNarratives[textKey][3];
+ const comment=job==='issuer'?'성적서 2,500건을 최초 발급했습니다. 기재 오류로 정정한 성적서는 2건으로 오류율은 0.08%였습니다. 총 처리기간은 15,000일로 건당 평균 6일입니다. 발급 전 기재사항 확인표를 개선하겠습니다.':exampleNarratives[textKey][3];
  const actuals=job==='issuer'?[2500,.08,6]:specs().map(m=>exampleValues(m,textKey)[1]);
  const values={},red={};
  function set(k,v,example=true){values[k]=String(v);red[k]=example&&(sample||review&&k!=='comment'&&!k.startsWith('r'))}
@@ -554,7 +556,7 @@ function bracket(m){
  const lines=limits.map((x,i)=>(i?fmt(limits[i-1])+u+(low?' 초과 ~ ':' 미만 · '):'')+fmt(x)+u+(low?' 이하':' 이상'));
  if(!low)for(let i=1;i<4;i++)lines[i]=fmt(limits[i])+u+' 이상 ~ '+fmt(limits[i-1])+u+' 미만';
  lines.push(fmt(limits[3])+u+(low?' 초과':' 미만'));
- const formula={up:'실적 ÷ 목표 × 100',down:'목표 ÷ 실적 × 100',task:'과업별 중요도 × 달성도의 합 ÷ 100',count_down:'실제 오류·지연 건수',value_up:'입력한 실적값',value_down:m.unit==='%'?'오류 성적서 수 ÷ 최초 발급 건수 × 100':'처리 근무일 합계 ÷ 최초 발급 건수'}[m.mode];
+ const formula={up:'실적 ÷ 목표 × 100',down:'목표 ÷ 실적 × 100',task:'과업별 중요도 × 달성도의 합 ÷ 100',count_down:'실제 오류·지연 건수',value_up:'입력한 실적값',value_down:m.unit==='%'?'오류 성적서 수 ÷ 최초 발급 건수 × 100':'처리일수 합계 ÷ 최초 발급 건수'}[m.mode];
  return {low,limits,formula,lines};
 }
 const points=(m,i)=>Math.round(m.points*[1,.9,.8,.7,.6][i]*100)/100;
