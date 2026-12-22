@@ -55,7 +55,7 @@ function home(){
  return `<section class="hero"><div><div class="kicker">2026년도 정기 인사평가</div><h1>내 평가서, 미리 작성해 보세요</h1><p>직책과 직무를 선택하면 작성 예시가 열립니다.<br>실적을 바꿔 보고 제출과 보완 요청까지 연습해 보세요.</p>
  <div class="actions">${link('평가서 작성 체험하기 →','practice')}${link('시스템 접속방법','access','outline')}</div></div>
  <svg viewBox="0 0 300 226" aria-hidden="true"><circle cx="153" cy="112" r="108" fill="#25477c"/><g transform="rotate(-10 143 111)"><rect x="61" y="23" width="155" height="183" rx="12" fill="#89aff1"/></g><rect x="86" y="14" width="154" height="193" rx="12" fill="#f8fbff"/><rect x="108" y="37" width="67" height="9" rx="4" fill="#2958ad"/><path d="M108 61H218M108 74H189M108 157H189M108 171H173" stroke="#c2d4ed" stroke-width="6" stroke-linecap="round"/><path d="M110 135V116M137 135V104M164 135V110M191 135V92" stroke="#5484d4" stroke-width="15"/><circle cx="224" cy="165" r="38" fill="#58d2b6"/><path d="m207 166 12 12 22-26" fill="none" stroke="#103a54" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></section>
- <section class="panel"><div class="row"><h2>평가 일정</h2><span class="muted">2027년 시행 예정 · 공지 기준</span></div><ol class="schedule-rail">${[['자기평가 작성·제출','1. 4. ~ 1. 8.'],['1·2차 평가 및 보완','1. 11. ~ 1. 15.'],['3차 평가 및 보완 · 해당자','1. 18. ~ 1. 22.'],['결과 산출 및 검토','1월 말'],['개인별 결과 통보','2. 1. 예정'],['1차 이의신청','개인별 통보일부터 7일 이내']].map(([a,b])=>`<li><b>${b}</b><span>${a}</span></li>`).join('')}</ol>
+ <section class="panel"><div class="row"><h2>평가 일정</h2><span class="muted">2026~2027년 시행 일정</span></div><ol class="schedule-rail">${[['인사평가 시행 공지','2026. 12. 29.'],['자기평가 작성·제출','2027. 1. 4. ~ 1. 8.'],['1차 평가 및 보완·재제출','1. 11. ~ 1. 15.'],['2차 평가 및 보완·재제출','1. 18. ~ 1. 22.'],['통계 산출·검토 및 통보용 결과 정리','1월 말'],['평가결과 개인별 통보','2. 1.'],['1차 이의신청','개인별 통보일부터 7일 이내'],['1차 이의신청 검토 및 회신','접수 후 순차 진행'],['2차 이의신청','1차 회신일부터 7일 이내'],['3차 이의신청 및 최종확정','2차 조정 결과에 따라 진행']].map(([a,b])=>`<li><b>${b}</b><span>${a}</span></li>`).join('')}</ol>
  <p class="gap muted">체험 내용은 회사에 전송되지 않습니다. 실제 제출은 사내 시스템에서 완료해 주세요.</p></section>`;
 }
 let accessStep=0,lastSelfRole=0,lastReviewerRole=1;
@@ -559,7 +559,7 @@ function practice(){
  choose();
  const done=['submitted','reviewed','returned'].includes(record.status);
  const locked=done||review;
- const stages=role===1&&!review?['자기평가','1차 평가','2차 평가','3차 평가','결과 통보']:['자기평가','1차 평가','2차 평가','결과 통보'];
+ const stages=['자기평가','1차 평가','2차 평가','결과 통보'];
  const stateLabel={writing:review?'평가자 작성 중':'자기평가 작성 중',submitted:'1차 평가 대기',revision:'보완 요청',reviewed:'평가 제출 완료',returned:'보완 요청 완료'}[record.status];
  return `<div class="row top"><h1>평가서 작성 체험</h1><button class="modeSwitch" role="switch" aria-checked="${review}" aria-label="평가자 모드" data-action="toggleMode" title="${review?'자기평가':'평가자'}로 전환"><span>${review?'평가자':'자기평가'}</span></button></div>
  <section class="panel"><div class="filters"><label>직책<select id="role">${['팀원','팀장','센터장'].map((r,i)=>[r,i]).filter(([,i])=>review?i!==0:i!==2).map(([r,i])=>`<option value="${i}" ${i===role?'selected':''}>${r}</option>`).join('')}</select></label>
@@ -692,8 +692,8 @@ function after(){
  const lead=role===1&&!review;
  const total=lead?84:86;
  const handler=['소속 팀장 또는 센터장','고과담당 센터장','인사위원회'][appealStage-1];
- return `<section class="panel"><h1>제출 이후 절차</h1><div class="steps">자기평가 제출 <span>›</span> 1·2차 평가 <span>›</span> 3차 평가(해당자) <span>›</span> 결과 산출 <span>›</span> 개인별 통보 <span>›</span> 이의신청 <span>›</span> 최종 확정</div>
- <div class="line"><h3>보완 요청을 받았다면</h3><p>알림에서 ‘평가서 열기’를 선택하고 사유를 확인합니다. 실적이나 근거를 수정한 뒤 재제출하세요.</p></div>
+ return `<section class="panel"><h1>제출 이후 절차</h1><div class="steps">자기평가 제출 <span>›</span> 1차 평가 <span>›</span> 2차 평가 <span>›</span> 결과 산출 <span>›</span> 개인별 통보 <span>›</span> 이의신청 <span>›</span> 최종 확정</div>
+ <div class="line"><h3>2차 병렬 평가</h3><p>2차 평가자가 여러 명인 경우 각 평가자가 독립적으로 평가하며, 배정된 반영률에 따라 산정합니다.</p></div><div class="line"><h3>보완 요청을 받았다면</h3><p>알림에서 ‘평가서 열기’를 선택하고 사유를 확인합니다. 실적이나 근거를 수정한 뒤 재제출하세요.</p></div>
  <div class="actions gap">${button('보완 요청 체험','tryRevision')+button('평가자 체험','tryReview')}</div></section>
  <section class="panel"><div class="row"><h2>통보된 평가결과</h2><span class="tag">${final?'최종 확정':'통보'} · 예시</span></div><p class="muted">가상 결과입니다. 실제로는 회사에서 선택한 항목만 표시됩니다.</p>
  <div class="agenda result-agenda">${[['업적점수','80점'],['역량점수','90점'],['조정 전 종합점수',total+'점'],['조정점수',total+'점'],['상벌점','0점'],['최종점수 / 등급',total+'점 / A']].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
@@ -703,7 +703,7 @@ function after(){
  ${final?'':`<p>담당　${handler}${appealStage===1?' · 마감 2027. 2. 8. 오후 2:00':appealStage===2?' · 마감 2027. 2. 17. 오후 2:00':''}</p><p class="note">시스템에서 신청한 뒤 담당자에게 직접 구두로 전달해 주세요.</p><div class="actions">${pending?button('구두 전달 후 회신 보기','reply','primary'):button(appealStage+'차 이의신청','appeal','primary')+(appealStage===3?button('2차 조정안에 동의','accept'):'')}</div>`}
  ${historyRows.map(row=>`<p class="line">${escapeText(row)}</p>`).join('')}
  <details><summary>이의신청 절차 보기</summary><p>1차는 개인별 통보일부터 7일 이내에 소속 팀장 또는 센터장에게 신청합니다. 1차 회신에 불복하면 회신일부터 7일 이내 고과담당 센터장에게 2차 신청합니다. 면담 후 제시된 조정안에 불복하면 인사위원회에 3차 신청할 수 있습니다. 위원회의 결정은 최종입니다.</p></details>
- <p class="muted gap">개인별 실제 통보·회신 시각에 따라 기한이 달라집니다. 신청 없이 기한이 지나거나 이의신청 절차가 끝나면 개인별로 확정합니다.</p></section>`;
+ <p class="muted gap">이의신청 일정은 개인별 실제 통보일과 1차 회신일에 따라 달라집니다. 시스템에 표시되는 정확한 마감 시각을 확인하세요. 신청 없이 기한이 지나거나 이의신청 절차가 끝나면 개인별로 최종확정합니다.</p></section>`;
 }
 function render(scroll=true){
  $('nav').innerHTML=Object.entries(pages).map(([k,v])=>link(v,k,k===page?'active':'')).join('');
