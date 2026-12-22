@@ -375,46 +375,67 @@ const metrics={
   }
  ],
  "issuer": [
-  {
-   "name": "성적서 발급 건수",
-   "points": 65.0,
-   "mode": "up",
-   "unit": "건",
-   "description": "본인이 최초 발급을 완료한 성적서를 집계합니다. 동일 성적서의 수정·재발급은 중복 집계하지 않습니다.",
-   "default_target": 2400.0,
-   "fixed_target": true
-  },
-  {
-   "name": "성적서 발급 정확도",
-   "points": 10.0,
-   "mode": "value_down",
-   "unit": "%",
-   "description": "본인의 확인·입력 오류로 정정·재발급한 성적서 수 ÷ 최초 발급 건수 × 100. 동일 성적서는 1건으로 집계합니다. 최초 발급이 0건이면 별도 검토합니다.",
-   "limits": [
-    0.05,
-    0.1,
-    0.2,
-    0.3
-   ],
-   "default_target": 0.1,
-   "fixed_target": true
-  },
-  {
-   "name": "평균 발급 처리기간",
-   "points": 25.0,
-   "mode": "value_down",
-   "unit": "일",
-   "description": "시험 결과와 필수 서류가 갖춰진 시점부터 최초 발급까지의 평균 소요일입니다. 추가 자료나 타 부서 확인을 기다린 기간은 기록이 있는 경우 제외합니다. 최초 발급이 0건이면 별도 검토합니다.",
-   "limits": [
-    6.0,
-    7.0,
-    8.0,
-    9.0
-   ],
-   "default_target": 7.0,
-   "fixed_target": true
-  }
- ]
+ {
+  "name": "성적서 발급 건수",
+  "points": 80.0,
+  "mode": "up",
+  "unit": "건",
+  "description": "본인이 최초 발급을 완료한 성적서를 집계합니다. 동일 성적서의 수정·재발급은 중복 집계하지 않습니다.",
+  "grade_points": [
+   80.0,
+   72.0,
+   64.8,
+   58.0,
+   52.0
+  ],
+  "default_target": 2400.0,
+  "fixed_target": true
+ },
+ {
+  "name": "성적서 발급 정확도",
+  "points": 10.0,
+  "mode": "value_down",
+  "unit": "%",
+  "description": "본인의 확인·입력 오류로 정정·재발급한 성적서 수 ÷ 최초 발급 건수 × 100. 동일 성적서는 1건으로 집계합니다. 최초 발급이 0건이면 별도 검토합니다.",
+  "limits": [
+   0.05,
+   0.1,
+   0.2,
+   0.3
+  ],
+  "grade_points": [
+   10.0,
+   8.0,
+   6.0,
+   4.0,
+   2.0
+  ],
+  "default_target": 0.1,
+  "fixed_target": true
+ },
+ {
+  "name": "평균 발급 처리기간(근무일 기준)",
+  "points": 10.0,
+  "mode": "value_down",
+  "unit": "일",
+  "description": "시험 결과와 필수 서류가 갖춰진 시점부터 최초 발급까지의 평균 근무일을 평가합니다. 추가 자료나 타 부서 확인을 기다린 기간은 기록이 있는 경우 제외합니다. 최초 발급이 0건이면 별도 검토합니다.",
+  "limits": [
+   6.0,
+   7.0,
+   8.0,
+   9.0
+  ],
+  "grade_points": [
+   10.0,
+   8.0,
+   6.0,
+   4.0,
+   2.0
+  ],
+  "default_target": 7.0,
+  "fixed_target": true
+ }
+]
 };
 
 metrics.test=[
@@ -514,7 +535,7 @@ function fresh(sample=true){
 function choose(){
  if(!records.has(key())){
   let saved;
-  try{saved=JSON.parse(sessionStorage.getItem('cclPractice2026v5:'+key()))}catch{}
+  try{saved=JSON.parse(sessionStorage.getItem('cclPractice2026v6:'+key()))}catch{}
   records.set(key(),saved||fresh());
  }
  record=records.get(key());
@@ -573,10 +594,10 @@ function bracket(m){
  const lines=limits.map((x,i)=>(i?fmt(limits[i-1])+u+(low?' 초과 ~ ':' 미만 · '):'')+fmt(x)+u+(low?' 이하':' 이상'));
  if(!low)for(let i=1;i<4;i++)lines[i]=fmt(limits[i])+u+' 이상 ~ '+fmt(limits[i-1])+u+' 미만';
  lines.push(fmt(limits[3])+u+(low?' 초과':' 미만'));
- const formula={up:'실적 ÷ 목표 × 100',down:'목표 ÷ 실적 × 100',task:'과업별 중요도 × 달성도의 합 ÷ 100',count_down:'실제 오류·지연 건수',value_up:'입력한 실적값',value_down:m.unit==='%'?'오류 성적서 수 ÷ 최초 발급 건수 × 100':'처리일수 합계 ÷ 최초 발급 건수'}[m.mode];
+ const formula={up:'실적 ÷ 목표 × 100',down:'목표 ÷ 실적 × 100',task:'과업별 중요도 × 달성도의 합 ÷ 100',count_down:'실제 오류·지연 건수',value_up:'입력한 실적값',value_down:m.unit==='%'?'오류 성적서 수 ÷ 최초 발급 건수 × 100':'처리 근무일 합계 ÷ 최초 발급 건수'}[m.mode];
  return {low,limits,formula,lines};
 }
-const points=(m,i)=>Math.round(m.points*[1,.9,.8,.7,.6][i]*100)/100;
+const points=(m,i)=>Math.round((m.grade_points?.[i]??m.points*[1,.9,.8,.7,.6][i])*100)/100;
 function update(){
  if(job==='test'){
   const {total,rate}=computeTasks();
@@ -734,7 +755,7 @@ document.addEventListener('click',e=>{
   modal(m.name,'<p>'+formula+'\n'+lines.map((line,n)=>'SABCD'[n]+'　'+line+' · '+points(m,n)+'점').join('\n')+'</p>',null,null,'grade');return;
  }
  if(['sample','blank','reset'].includes(a)){
-  const replace=()=>{try{sessionStorage.removeItem('cclPractice2026v5:'+key())}catch{}records.set(key(),fresh(a!=='blank'));render()};
+  const replace=()=>{try{sessionStorage.removeItem('cclPractice2026v6:'+key())}catch{}records.set(key(),fresh(a!=='blank'));render()};
   if(record.changed||record.status!=='writing')modal('작성 내용 바꾸기','<p>이 양식에서 연습한 내용을 지우고 '+(a==='blank'?'빈 입력란으로':'작성 예시로')+' 돌아갑니다.</p>','계속',replace);
   else replace();return;
  }
@@ -750,7 +771,7 @@ document.addEventListener('click',e=>{
    record.tasks--;record.changed=true;render(false);
   });return;
  }
- if(a==='save'){try{sessionStorage.setItem('cclPractice2026v5:'+key(),JSON.stringify(record))}catch{}$('#saved').textContent='임시저장 완료 · 이 탭을 열어 둔 동안만 유지됩니다.';return}
+ if(a==='save'){try{sessionStorage.setItem('cclPractice2026v6:'+key(),JSON.stringify(record))}catch{}$('#saved').textContent='임시저장 완료 · 이 탭을 열어 둔 동안만 유지됩니다.';return}
  if(a==='submit'&&validate()){
   modal(review?'평가 제출':'자기평가 제출','<p>제출 후에는 수정이 제한됩니다. 체험용 평가서를 제출할까요?</p>','제출',()=>{record.status=review?'reviewed':'submitted';render()});return;
  }
