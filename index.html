@@ -29,6 +29,9 @@ input.example,textarea.example,select.example,select.example:disabled{color:#bd2
 @media(max-width:520px){.schedule-rail li{grid-template-columns:minmax(92px,39%) 1fr;gap:16px}}
 dialog.grade button[data-action="close"]{color:#203750;background:#fff;border-color:#fff}
 dialog.grade button[data-action="close"]:hover{background:#eaf1ff;border-color:#eaf1ff}
+nav button[data-page=practice]{position:relative;align-self:stretch;margin:14px 0 15px}
+nav button[data-page=practice].active::after{content:"";position:absolute;bottom:-16px;left:0;right:0;height:3px;background:#2854aa}
+@media(max-width:760px){nav button[data-page=practice]{margin:7px 0 8px}nav button[data-page=practice].active::after{bottom:-9px}}
 </style></head><body>
 <header><div><button class="brand" data-page="home">CCL <span>인사평가 이용안내</span></button><nav aria-label="안내 메뉴"></nav></div></header>
 <main id="main"></main><footer>CCL 인사평가 체험용 사이트 입니다.</footer>
