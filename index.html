@@ -1101,7 +1101,7 @@ function update(){
  const rows=specs().map((m,i)=>{
   const a=num(record.values['a'+i]),t=num(record.values['t'+i]);
   const rateField=$('#rate-'+i);
-  if(rateField)rateField.textContent=Number.isInteger(a)&&t>0?'달성률 '+fmt(a/t*100)+'% · '+'SABCD'[[110,100,90,80,0].findIndex(x=>a/t*100+1e-9>=x)]+'등급':'';
+  if(rateField)rateField.textContent=Number.isInteger(a)&&t>0?'달성률 '+(a/t*100).toFixed(1)+'% · '+'SABCD'[[110,100,90,80,0].findIndex(x=>a/t*100+1e-9>=x)]+'등급':'';
   if((m.unit==='건'&&!Number.isInteger(t))||!Number.isFinite(a)||!Number.isFinite(t)||(!m.limits&&t<=0)||((m.unit==='건'||m.mode==='count_down')&&!Number.isInteger(a))||(job==='issuer'&&(num(record.values.a0)===0||i===1&&a>100))){
    complete=false;return `<p>${m.name} · 산정 대기</p>`;
   }
