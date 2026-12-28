@@ -940,7 +940,7 @@ try{
   supportVariant=selected.supportVariant==='supportB'?'supportB':'supportA';
  }
 }catch{}
-const storageKey=()=> 'ccl-guide-2026-v8:'+key();
+const storageKey=()=> 'ccl-guide-2026-v9:'+key();
 const people=['김하늘','이서준','박지안','최유진','한도윤'];
 const routes={
  normal:[[1,60],[2,40]],
@@ -949,7 +949,7 @@ const routes={
  skip:[[1,60],[3,20],[3,20]]
 };
 function createFlow(sample=true){
- return {self:fresh(sample),route:role?'three':'normal',reviews:{},rounds:{},history:[]};
+ return {self:fresh(sample),route:'normal',reviews:{},rounds:{},history:[]};
 }
 function saveState(){
  records.set(key(),flow);
@@ -994,14 +994,6 @@ function incrementRound(n){
 }
 function stageIds(n){return assigned().map((_,i)=>i+1).filter(id=>stageOf(id)===n)}
 function stageList(){return [...new Set(assigned().map(row=>row[0]))]}
-function progressCards(){
- return '<div class="progress-cards">'+stageList().map(n=>{
-  const ids=stageIds(n),count=ids.filter(submitted).length;
-  const active=stageOf(nextActor())===n,done=count===ids.length;
-  return `<article class="progress-card ${done?'finished':active?'current':''}"><div class="row"><b>${n}차 평가 · ${done?'완료':active?'진행 중':'대기'}</b><small>${count}/${ids.length}명 제출 · ${flow.rounds?.[n]||1}회차</small></div>
-  ${ids.map(id=>`<div class="row"><span>${people[id]} · ${assigned()[id-1][1]}%</span><span>${submitted(id)?'제출 완료':active?flow.reviews[id]?.changed?'작성 중':'작성 가능':'이전 차수 대기'}</span></div>`).join('')}</article>`;
- }).join('')+'</div>';
-}
 function showActor(id){
  actor=id;review=!!id;page='practice';render()
 }
@@ -1037,25 +1029,19 @@ function practice(){
  const expired=record.status==='revision'&&record.deadline<localToday();
  const select=(id,label,items,value)=>`<label>${label}<select id="${id}">${items.map(([v,t])=>`<option value="${v}" ${v==value?'selected':''}>${t}</option>`).join('')}</select></label>`;
  const canSwitch=flow.self.status==='submitted'||(flow.self.status==='writing'&&flow.self.sample&&!flow.self.changed);
- const stateLabel=record.status==='revision'?'보완 중':flow.self.status!=='submitted'?'자기평가':pending?stageOf(pending)+'차 평가 진행 중':'평가 완료';
  return `<div class="row"><h1>평가서 작성 체험</h1><button class="modeSwitch" role="switch" aria-checked="${review}" data-action="toggleMode" ${canSwitch?'':'disabled'}><span>${review?'평가자':'자기평가'}</span></button></div>
  <section class="panel"><div class="filters">
- ${select('role','피평가자 직책',[[0,'팀원'],[1,'팀장']],role)}
- ${select('job','직무',Object.entries(jobs),job)}
+ ${select('role','직책',[[0,'팀원'],[1,'팀장']],role)}
+ ${select('job','직무',Object.entries(jobs).filter(([k])=>role?!['issuer','administration'].includes(k):k!=='sales'),job)}
  ${job==='customer_support'&&!role?select('variant','담당 업무',[['supportA','접수·견적'],['supportB','견적·협약·세금계산서']],supportVariant):''}
- ${select('route','평가자 배정 예시',[['normal','1·2차'],['parallel','1차 → 2차 병렬'],['three','1·2차 → 3차 병렬'],['skip','1차 → 3차 병렬']],flow.route)}
- ${review?select('actor','평가자',assigned().map(([stage,w],i)=>[i+1,stage+'차 · '+people[i+1]+' ('+w+'%)']).filter(([id])=>submitted(id)||stageOf(id)===stageOf(pending)),actor):''}
- </div><div class="actions gap">${!done?button('직접 작성하기','blank','primary'):''}${!review&&!done?button('작성 예시 보기','preview'):''}${(!done?button('예시 불러오기','sample'):'')+button('초기화','reset')}</div>
- <p class="muted gap">붉은 글씨는 작성 예시입니다. 노란색 칸에 입력하세요. 연습 내용은 현재 탭에 자동 저장됩니다.</p></section>
- <section class="panel"><div class="row"><h2>${people[0]}의 평가서</h2><span class="tag">${stateLabel}</span></div>
- <p>가상센터 / ${jobs[job]}팀 · ${role?'팀장':'팀원'} · DEMO001</p>
- <p>CCL체계 · 업적 ${role?60:40}% / 역량 ${role?40:60}%</p>
- ${progressCards()}
- ${review?'<p class="muted">같은 차수 평가자의 점수·의견은 서로 공개되지 않습니다. 전체 점수에 내 반영률을 적용합니다.</p>':''}
+ <div class="actions">${!done?button('직접 작성하기','blank','primary'):''}${button('초기화','reset')}</div></div>
+ <p class="muted gap">붉은 글씨는 작성 예시입니다. 직접 작성하려면 노란색 칸에 입력하세요.</p></section>
+ ${review||done||record.status==='revision'?'<section class="panel">':''}
+ ${review?`<p class="muted">${n}차 평가 · 실적과 근거를 확인하고 역량점수와 평가의견을 입력하세요.</p>`:''}
  ${record.status==='revision'?`<div class="note"><b>최근 보완 요청 · ${expired?'기한 경과':'작성 대기'}</b><p>${escapeText(record.request)}</p>보완 재제출 기한 ${record.deadline} ${expired?button('기한 연장 체험','extend'):''}</div>`:''}
  ${review&&record.returnReason?`<p class="note">반려 사유 · ${escapeText(record.returnReason)}</p>`:''}
  ${review?flow.history.filter(h=>h.actor===actor).map(h=>`<details><summary>내가 요청한 보완 내역 · ${h.deadline}</summary>${escapeText(h.reason)}</details>`).join(''):''}
- ${done?`<div class="ok">${review?'평가 제출 완료':record.request?'보완 완료 · 재제출 완료':'자기평가 제출 완료'} · ${pending?stageOf(pending)+'차 평가 대기':'평가 완료'}</div><div class="actions">${pending?button(people[pending]+' 평가자로 계속','continue','primary'):''}${!review&&pending?button('보완 요청 체험하기','revise'):''}${link('제출 이후 →','after')}</div>`:''}</section>
+ ${done?`<div class="ok">${review?'평가 제출 완료':record.request?'보완 완료 · 재제출 완료':'자기평가 제출 완료'} · ${pending?stageOf(pending)+'차 평가 대기':'평가 완료'}</div><div class="actions">${pending?button(stageOf(pending)+'차 평가자로 계속','continue','primary'):''}${!review&&pending?button('보완 요청 체험하기','revise'):''}${link('제출 이후 →','after')}</div>`:''}${review||done||record.status==='revision'?'</section>':''}
  <section class="panel"><div class="row top"><h2>1. 업적평가</h2><span class="muted">배점 합계 100점</span></div>
  <table class="metric"><thead><tr><th>평가항목</th><th>배점</th><th>목표</th><th>실적</th><th>단위</th><th>평점 산정</th></tr></thead><tbody>${specs().map((m,i)=>`<tr><td><b>${m.name}</b><small>${m.description}</small></td><td>${m.points} </td><td>${field('t'+i,m.name+' 목표','number',locked||job!=='test'||m.mode==='task')}</td><td>${field('a'+i,m.name+' 실적','number',locked||m.mode==='task')}${m.show_achievement_rate?`<small id="rate-${i}"></small>`:''}</td><td>${m.unit}</td><td><button class="help" aria-label="${m.name} 평점 산정" data-action="grade-${i}">?</button></td></tr>`).join('')}</tbody></table>
  ${job==='test'?'<p id="taskresult" class="muted"></p>':''}<details id="calculation"><summary>입력한 실적으로 업적 평점 확인하기</summary><div id="calc"></div></details> 
@@ -1227,7 +1213,7 @@ function after(){
  const lead=role===1;
  const total=lead?84:86;
  const handler=['소속 팀장 또는 센터장','고과담당 센터장','인사위원회'][appealStage-1];
- return `<section class="panel"><h1>제출 이후 절차</h1><div class="steps">자기평가 제출 <span>›</span> 1차 평가 <span>›</span> 2차 평가 <span>›</span> 3차 평가(해당자) <span>›</span> 결과 산출 <span>›</span> 개인별 통보 <span>›</span> 이의신청 <span>›</span> 최종 확정</div>
+ return `<section class="panel"><h1>제출 이후 절차</h1><div class="steps">자기평가 제출 <span>›</span> 1차 평가 <span>›</span> 2차 평가 <span>›</span> 결과 산출 <span>›</span> 개인별 통보 <span>›</span> 이의신청 <span>›</span> 최종 확정</div>
  <div class="line"><h3>평가 순서와 병렬 평가</h3><p>배정된 차수만 순서대로 진행합니다. 같은 차수의 평가자가 여러 명이면 각자 독립적으로 평가하고 모두 제출한 뒤 다음 단계로 넘어갑니다.</p></div>
  <div class="line"><h3>보완 요청을 받았다면</h3><p>알림에서 ‘평가서 열기’를 누르고 요청 사유와 재제출 기한을 확인하세요. 기존 내용에서 필요한 부분을 수정하고 ‘보완 재제출’을 누르면 1차부터 다시 평가합니다.</p></div>
  <div class="actions gap">${button('보완 요청 체험','tryRevision')+button('평가자 체험','tryReview')}</div></section>
@@ -1306,16 +1292,6 @@ document.addEventListener('change',e=>{
   if(job==='sales')role=1;
   if(['issuer','administration'].includes(job))role=0;
  }else if(t.id==='variant')supportVariant=t.value;
- else if(t.id==='actor')return showActor(Number(t.value));
- else if(t.id==='route'){
-  const route=t.value;
-  const apply=()=>{flow.route=route;flow.reviews={};flow.rounds={};flow.history=[];saveState();showActor(review?1:0)};
-  if(Object.keys(flow.reviews).length){
-   t.value=flow.route;
-   modal('평가자 배정 변경','<p>자기평가를 유지하고 평가자 연습 기록을 초기화합니다.</p>','변경',apply);
-  }else apply();
-  return;
- }
  else if(t.dataset.key){
   if(t.inputMode==='decimal'&&/^\d+$/.test(val(t.value))&&Number.isSafeInteger(num(t.value)))record.values[t.dataset.key]=t.value=fmt(num(t.value));
   return;
@@ -1360,15 +1336,15 @@ document.addEventListener('click',e=>{
   const m=specs()[i],{formula,lines}=bracket(m);
   modal(m.name,'<p>'+formula+'\n'+lines.map((line,n)=>'SABCD'[n]+'　'+line+' · '+points(m,n)+'점').join('\n')+'</p>',null,null,'grade');return;
  }
- if(['sample','blank','reset'].includes(a)){
+ if(['blank','reset'].includes(a)){
   const replace=()=>{
    if(a==='reset'){flow=createFlow();review=false;actor=0}
    else if(review){
     if(submitted(actor)){modal('제출 완료','<p>초기화 후 다시 연습하세요.</p>');return}
-    flow.reviews[actor]=makeReview(actor,a==='sample');
+    flow.reviews[actor]=makeReview(actor,false);
    }else{
     const prior=flow.self;
-    flow.self=fresh(a==='sample');
+    flow.self=fresh(false);
     if(prior.status==='revision')Object.assign(flow.self,{status:'revision',request:prior.request,deadline:prior.deadline});
     flow.reviews={};
    }
@@ -1388,17 +1364,6 @@ document.addEventListener('click',e=>{
    }
    record.tasks--;record.changed=true;saveState();render(false);
   });return;
- }
- if(a==='preview'){
-  const example=fresh(),v=example.values;
-  const metrics=specs().map((m,i)=>`<p><b>${escapeText(m.name)}</b> · 목표 ${v['t'+i]} / 실적 ${v['a'+i]} ${escapeText(m.unit)}</p>`).join('');
-  const tasks=Array.from({length:example.tasks},(_,i)=>{
-   const k='k'+i+'_';
-   return `<article class="card"><b>${escapeText(v[k+0])}</b> · 중요도 ${v[k+1]}% · 달성도 ${v[k+2]}%<p>${escapeText(v[k+3])}</p><p>${escapeText(v[k+4])}</p></article>`;
-  }).join('');
-  const scores=competencies().map((c,i)=>`<p>${escapeText(c.name)} · ${v['s'+i]}점</p>`).join('');
-  modal('작성 예시',`<div class="example"><h3>업적평가</h3>${metrics}${tasks}<h3>역량평가</h3>${scores}<h3>본인 종합의견</h3><p>${escapeText(v.note)}</p></div>`);
-  return;
  }
  if(a==='save'){autosave();return}
  if(a==='submit'){
